@@ -18,3 +18,30 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+  obsidian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OBSIDIAN_VERSION: 1.16.2
+      OBSIDIAN_SHA256: 22c9fb2747ce7c960e030087cc3d6fc2a1e4402a09fdb82ec131485a348527bd
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Download Obsidian
+        run: |
+          mkdir -p "$RUNNER_TEMP/obsidian"
+          curl -sSfL -o "$RUNNER_TEMP/obsidian.tar.gz" "https://github.com/obsidianmd/obsidian-releases/releases/download/v$OBSIDIAN_VERSION/obsidian-$OBSIDIAN_VERSION.tar.gz"
+          echo "$OBSIDIAN_SHA256  $RUNNER_TEMP/obsidian.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/obsidian.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/obsidian"
+      - run: xvfb-run -a node test/obsidian/run.mjs "$RUNNER_TEMP/obsidian/obsidian" "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
