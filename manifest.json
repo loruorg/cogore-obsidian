@@ -1,0 +1,10 @@
+{
+  "id": "cogore",
+  "name": "Cogore",
+  "version": "1.0.0",
+  "minAppVersion": "1.13.0",
+  "description": "Put live simulations of transformers, GPU clusters and RL in a note, and add the review cards of a lesson as flashcards.",
+  "author": "Cogore",
+  "authorUrl": "https://cogore.com",
+  "isDesktopOnly": false
+}
