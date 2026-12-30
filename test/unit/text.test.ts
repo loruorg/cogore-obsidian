@@ -16,8 +16,8 @@ test("a block refuses other addresses", () => {
 });
 
 test("the frame is as high as the lab at its width", () => {
-  assert.equal(frameHeight(390, [600, 400]), 736);
-  assert.equal(frameHeight(700, [600, 400]), 536);
+  assert.equal(frameHeight(390, [600, 400]), 740);
+  assert.equal(frameHeight(700, [600, 400]), 540);
 });
 
 test("cards have the question, a line with ? and the answer, with no empty line inside", () => {

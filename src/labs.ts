@@ -25,8 +25,8 @@ export function readBlock(source: string): Placed | undefined {
 
 export const frameUrl = ({ id, settings }: Placed) => `${site}/embed/labs/${id}${settings}`;
 
-/** The goal above the lab and the link below it need 136 pixels. */
+/** The goal above the lab and the link below it need 140 pixels. */
 export const frameHeight = (width: number, [phone, wide]: Lab["height"]) =>
-  136 + (width < 640 ? phone : wide);
+  140 + (width < 640 ? phone : wide);
 
 export const blockFor = (id: string) => `\`\`\`cogore\n${id}\n\`\`\`\n`;
