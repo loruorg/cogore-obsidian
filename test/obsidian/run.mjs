@@ -25,7 +25,7 @@ await writeFile(
   join(vault, "Paged KV cache.md"),
   "Requests with the same prompt can share the pages of that prompt.\n\n```cogore\nkv-pages\n```\n",
 );
-await writeFile(join(vault, "Wrong.md"), "```cogore\nno-such-lab\n```\n\n```cogore\nhttps://example.com\n```\n");
+await writeFile(join(vault, "Wrong.md"), "The cursor starts in this line.\n\n```cogore\nno-such-lab\n```\n\n```cogore\nhttps://example.com\n```\n");
 await writeFile(join(vault, "Empty.md"), "");
 await mkdir(join(work, "config/obsidian"), { recursive: true });
 await writeFile(
@@ -45,6 +45,9 @@ try {
   page.setDefaultTimeout(30_000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
+  const failed = [];
+  page.on("requestfailed", (request) => failed.push(`${request.url()} ${request.failure()?.errorText}`));
+  page.on("console", (message) => message.type() === "error" && failed.push(message.text()));
   await page.getByRole("button", { name: /trust author/i }).click();
   await page.waitForFunction(() => "cogore" in window.app.plugins.plugins);
   await page.keyboard.press("Escape");
@@ -61,7 +64,13 @@ try {
   const frame = page.locator("iframe.cogore-lab");
   await frame.waitFor();
   const lab = page.frameLocator("iframe.cogore-lab");
-  await lab.locator("[data-lab][data-live]").waitFor();
+  await lab
+    .locator("[data-lab][data-live]")
+    .waitFor({ timeout: 60_000 })
+    .catch(async (error) => {
+      if (shots) await shot(page, "failure");
+      throw new Error(`The lab did not start: ${failed.join(" | ")}`, { cause: error });
+    });
   await page.waitForFunction(() => Number(document.querySelector("iframe.cogore-lab")?.height) > 300);
   const { inner, outer } = await lab.locator("html").evaluate((element) => ({
     inner: element.scrollHeight,
@@ -83,7 +92,7 @@ try {
     if (shots) await shot(page, command.replace(":", "-"));
     await page.keyboard.press("Enter");
   };
-  await choose("cogore:insert-lab", "ring");
+  await choose("cogore:insert-lab", "all reduce");
   await until(async () => (await text()).includes("```cogore\nring-all-reduce\n```"));
   await choose("cogore:insert-cards", "Entropy and KL");
   await until(async () => (await text()).includes("#flashcards/cogore"));

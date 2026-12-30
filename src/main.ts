@@ -94,7 +94,8 @@ export default class CogorePlugin extends Plugin {
       new Picker<Lab>(
         this.app,
         labs,
-        ({ title, goal }) => `${title}: ${goal}`,
+        // The ID has the usual name of the idea, such as "ring all reduce".
+        ({ id, title, goal }) => `${title} (${id.replaceAll("-", " ")}): ${goal}`,
         ({ id }) => insert(editor, blockFor(id)),
         "Choose a lab",
       ).open();
