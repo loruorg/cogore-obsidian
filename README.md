@@ -4,8 +4,8 @@ Put a live simulation of a transformer, a GPU cluster or an RL loop in a note, a
 
 ![A live KV cache lab in an Obsidian note](https://raw.githubusercontent.com/loruorg/cogore-obsidian/main/store/lab.png)
 
-[Cogore](https://cogore.com) is a free, open source study system for AI and systems engineers, with 62 interactive
-labs and 325 lessons. You need no account.
+[Cogore](https://cogore.com) is a free, open source study system for AI and systems engineers, with interactive
+labs, lessons and review cards. You need no account.
 
 ## Labs
 
